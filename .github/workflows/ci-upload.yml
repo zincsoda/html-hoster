@@ -1,0 +1,38 @@
+name: Upload HTML from CI
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  upload-html:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate sample HTML
+        run: |
+          mkdir -p artifacts
+          echo "<h1>CI Report</h1><p>Commit $GITHUB_SHA</p>" > artifacts/report.html
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: Upload HTML to user prefix
+        env:
+          BUCKET_NAME: ${{ secrets.HTML_HOSTER_BUCKET }}
+          TARGET_USER_SUB: ${{ secrets.HTML_HOSTER_TARGET_USER_SUB }}
+        run: |
+          if [ -z "$BUCKET_NAME" ] || [ -z "$TARGET_USER_SUB" ]; then
+            echo "BUCKET_NAME and TARGET_USER_SUB must be set as secrets."
+            exit 1
+          fi
+          aws s3 cp artifacts/report.html "s3://$BUCKET_NAME/private/$TARGET_USER_SUB/ci-report-$GITHUB_SHA.html" \
+            --content-type "text/html"
+

@@ -1,0 +1,18 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+frontend/.env
+frontend/.env.local
+
+# macOS
+.DS_Store
+
+# Terraform
+infrastructure/.terraform/
+infrastructure/.terraform.lock.hcl
+infrastructure/*.tfstate
+infrastructure/*.tfstate.backup
+infrastructure/terraform.tfvars
+
